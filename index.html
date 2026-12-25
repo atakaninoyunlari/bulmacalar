@@ -5,218 +5,314 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bulmaca Dünyası — 16'sı 1 Arada</title>
 <style>
-  :root {
-    --bg: #f4f6f9;
-    --card: #ffffff;
-    --primary: #2563eb;
-    --primary-dark: #1d4ed8;
-    --accent: #f59e0b;
-    --success: #16a34a;
-    --danger: #dc2626;
-    --text: #1e293b;
-    --muted: #64748b;
-    --border: #cbd5e1;
-    --black-cell: #1e293b;
-  }
-  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-  body { margin: 0; background: var(--bg); color: var(--text); }
-  header {
-    background: linear-gradient(135deg, #1e3a8a, #2563eb);
-    color: white; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-  }
-  header h1 { margin: 0; font-size: 1.3rem; }
-  .btn {
-    background: var(--primary); color: white; border: none; padding: 8px 14px;
-    border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.9rem; transition: 0.2s;
-  }
-  .btn:hover { background: var(--primary-dark); }
-  .btn-light { background: rgba(255,255,255,0.2); color: white; }
-  .btn-light:hover { background: rgba(255,255,255,0.3); }
-  .btn-success { background: var(--success); }
-  .btn-warning { background: var(--accent); color: #1e293b; }
-  .container { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
-
-  /* ANA MENÜ */
-  .menu-grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px;
-  }
-  .game-card {
-    background: var(--card); border-radius: 12px; padding: 18px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.06); border: 2px solid transparent;
-    cursor: pointer; transition: 0.2s; display: flex; flex-direction: column; justify-content: space-between;
-  }
-  .game-card.active-game:hover { border-color: var(--primary); transform: translateY(-2px); }
-  .game-card.locked { opacity: 0.6; cursor: not-allowed; background: #e2e8f0; }
-  .badge {
-    display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; margin-bottom: 8px; width: fit-content;
-  }
-  .badge-ready { background: #dcfce7; color: #166534; }
-  .badge-soon { background: #fef3c7; color: #92400e; }
-  .game-card h3 { margin: 4px 0 8px; font-size: 1.05rem; }
-  .game-card p { margin: 0; font-size: 0.85rem; color: var(--muted); }
-
-  /* OYUN ALANI */
-  .screen { display: none; }
-  .screen.active { display: block; }
-  .game-panel {
-    background: var(--card); border-radius: 14px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.06);
-  }
-  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; align-items: center; justify-content: space-between; }
-  .status-msg { font-weight: bold; margin-top: 12px; font-size: 0.95rem; }
-
-  /* 1. ÇENGEL BULMACA */
-  .cengel-wrapper { overflow-x: auto; }
-  .cengel-table { border-collapse: collapse; margin: 0 auto; user-select: none; }
-  .cengel-table td {
-    width: 56px; height: 56px; border: 2px solid #334155; position: relative; padding: 0; vertical-align: middle; text-align: center;
-  }
-  .cengel-clue {
-    background: #fef9c3; font-size: 9.5px; line-height: 1.1; font-weight: 700; color: #1e293b; padding: 2px;
-  }
-  .cengel-photo {
-    background: #dbeafe; text-align: center; padding: 4px;
-  }
-  .cengel-photo img { width: 100%; height: 115px; object-fit: cover; border-radius: 6px; display: block; }
-  .cengel-photo span { font-size: 11px; font-weight: bold; color: #1e3a8a; display: block; margin-top: 3px; }
-  .cengel-input {
-    width: 100%; height: 100%; border: none; text-align: center; font-size: 1.3rem; font-weight: bold;
-    text-transform: uppercase; background: transparent; outline: none; color: #0f172a;
-  }
-  .cengel-input:focus { background: #e0f2fe; }
-  .circle-overlay {
-    position: absolute; inset: 4px; border: 2.5px solid #dc2626; border-radius: 50%; pointer-events: none;
-  }
-  .arrow-hint { position: absolute; font-size: 10px; color: #dc2626; font-weight: bold; pointer-events: none; }
-  .arrow-right { right: 2px; top: 50%; transform: translateY(-50%); }
-  .arrow-down { bottom: 1px; left: 50%; transform: translateX(-50%); }
-  .keyword-box {
-    margin-top: 18px; padding: 14px; background: #fef2f2; border: 2px dashed #dc2626; border-radius: 10px; text-align: center;
-  }
-  .keyword-cells { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
-  .keyword-cell {
-    width: 40px; height: 40px; border: 2px solid #dc2626; border-radius: 50%; display: flex;
-    align-items: center; justify-content: center; font-weight: bold; font-size: 1.2rem; background: white;
-  }
-
-  /* 2 & 3. KELİME / SAYI YERLEŞTİRME */
-  .place-layout { display: grid; grid-template-columns: 1fr 280px; gap: 20px; }
-  @media (max-width: 768px) { .place-layout { grid-template-columns: 1fr; } }
-  .place-grid { border-collapse: collapse; margin: 0 auto; }
-  .place-grid td { width: 42px; height: 42px; border: 1.5px solid #334155; padding: 0; }
-  .place-grid td.black { background: var(--black-cell); }
-  .place-grid input {
-    width: 100%; height: 100%; border: none; text-align: center; font-size: 1.15rem; font-weight: bold;
-    text-transform: uppercase; outline: none;
-  }
-  .place-grid input:focus { background: #dbeafe; }
-  .word-list-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
-  .word-group { margin-bottom: 12px; }
-  .word-group h4 { margin: 0 0 6px; font-size: 0.9rem; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 3px; }
-  .word-chip {
-    display: inline-block; background: white; border: 1px solid var(--border); padding: 4px 8px;
-    border-radius: 6px; margin: 3px; font-weight: 600; font-size: 0.85rem; cursor: pointer;
-  }
-  .word-chip.used { text-decoration: line-through; opacity: 0.45; background: #e2e8f0; }
-
-  /* 4. 9x9 KELİME MOZAİĞİ */
-  .mosaic-layout { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; align-items: flex-start; }
-  .board-9x9 {
-    display: grid; grid-template-columns: repeat(3, 108px); grid-template-rows: repeat(3, 108px);
-    border: 3px solid #1e293b; background: #1e293b; gap: 3px;
-  }
-  .slot-3x3 {
-    background: #f8fafc; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
-    cursor: pointer; position: relative;
-  }
-  .slot-3x3:hover { background: #e0f2fe; }
-  .mini-cell {
-    border: 0.5px solid #cbd5e1; display: flex; align-items: center; justify-content: center;
-    font-weight: bold; font-size: 0.95rem;
-  }
-  .pieces-pool {
-    display: grid; grid-template-columns: repeat(3, 96px); gap: 10px;
-  }
-  .piece-3x3 {
-    display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
-    width: 96px; height: 96px; border: 2px solid var(--primary); border-radius: 6px;
-    background: white; cursor: pointer; transition: 0.15s;
-  }
-  .piece-3x3.selected { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(245,158,11,0.4); transform: scale(1.04); }
-  .piece-3x3.placed { opacity: 0.25; pointer-events: none; }
+:root{--bg:#f4f6f9;--card:#fff;--primary:#2563eb;--pdark:#1d4ed8;--accent:#f59e0b;--ok:#16a34a;--err:#dc2626;--text:#1e293b;--muted:#64748b;--border:#cbd5e1}
+*{box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+body{margin:0;background:var(--bg);color:var(--text)}
+header{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center}
+header h1{margin:0;font-size:1.25rem}
+.btn{background:var(--primary);color:#fff;border:none;padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:600;font-size:.9rem}
+.btn:hover{background:var(--pdark)}
+.btn-light{background:rgba(255,255,255,.2);color:#fff}
+.btn-ok{background:var(--ok)}
+.btn-warn{background:var(--accent);color:#1e293b}
+.container{max-width:1050px;margin:20px auto;padding:0 14px}
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.game-card{background:var(--card);border-radius:12px;padding:16px;box-shadow:0 2px 6px rgba(0,0,0,.06);border:2px solid transparent;cursor:pointer;transition:.2s}
+.game-card.active-game:hover{border-color:var(--primary);transform:translateY(-2px)}
+.game-card.locked{opacity:.65;cursor:not-allowed;background:#e2e8f0}
+.badge{display:inline-block;padding:3px 8px;border-radius:6px;font-size:.75rem;font-weight:700;margin-bottom:6px}
+.b-ready{background:#dcfce7;color:#166534}.b-soon{background:#fef3c7;color:#92400e}
+.game-card h3{margin:4px 0 6px;font-size:1rem}.game-card p{margin:0;font-size:.83rem;color:var(--muted)}
+.screen{display:none}.screen.active{display:block}
+.panel{background:var(--card);border-radius:14px;padding:18px;box-shadow:0 4px 12px rgba(0,0,0,.06)}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;align-items:center;justify-content:space-between}
+.status{font-weight:700;margin-top:12px;font-size:.95rem}
+.cengel-wrap{overflow-x:auto}
+.cengel-tbl{border-collapse:collapse;margin:0 auto}
+.cengel-tbl td{width:54px;height:54px;border:2px solid #334155;position:relative;padding:0;text-align:center;vertical-align:middle}
+.c-clue{background:#fef9c3;font-size:9.5px;line-height:1.15;font-weight:700;padding:3px}
+.c-photo{background:#dbeafe;padding:4px}
+.c-photo img{width:100%;height:92px;object-fit:cover;border-radius:6px;display:block}
+.c-photo span{font-size:10.5px;font-weight:700;color:#1e3a8a;display:block;margin-top:2px}
+.c-inp{width:100%;height:100%;border:none;text-align:center;font-size:1.25rem;font-weight:700;text-transform:uppercase;background:transparent;outline:none}
+.c-inp:focus{background:#e0f2fe}
+.circle{position:absolute;inset:4px;border:2.5px solid var(--err);border-radius:50%;pointer-events:none}
+.kw-box{margin-top:16px;padding:12px;background:#fef2f2;border:2px dashed var(--err);border-radius:10px;text-align:center}
+.kw-cells{display:flex;justify-content:center;gap:8px;margin-top:8px}
+.kw-cell{width:38px;height:38px;border:2px solid var(--err);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.15rem;background:#fff}
+.place-layout{display:grid;grid-template-columns:1fr 270px;gap:18px}
+@media(max-width:768px){.place-layout{grid-template-columns:1fr}}
+.place-grid{border-collapse:collapse;margin:0 auto}
+.place-grid td{width:42px;height:42px;border:1.5px solid #334155;padding:0}
+.place-grid td.black{background:#1e293b}
+.place-grid input{width:100%;height:100%;border:none;text-align:center;font-size:1.15rem;font-weight:700;text-transform:uppercase;outline:none}
+.word-box{background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:12px}
+.word-grp{margin-bottom:10px}
+.word-grp h4{margin:0 0 5px;font-size:.88rem;color:var(--primary);border-bottom:1px solid var(--border);padding-bottom:2px}
+.chip{display:inline-block;background:#fff;border:1px solid var(--border);padding:4px 8px;border-radius:6px;margin:3px;font-weight:600;font-size:.85rem;cursor:pointer}
+.chip.used{text-decoration:line-through;opacity:.45;background:#e2e8f0}
+.mosaic-layout{display:flex;flex-wrap:wrap;gap:22px;justify-content:center;align-items:flex-start}
+.board-9x9{display:grid;grid-template-columns:repeat(3,105px);grid-template-rows:repeat(3,105px);border:3px solid #1e293b;background:#1e293b;gap:3px}
+.slot-3x3{background:#f8fafc;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);cursor:pointer}
+.slot-3x3:hover{background:#e0f2fe}
+.m-cell{border:.5px solid #cbd5e1;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.95rem}
+.pool{display:grid;grid-template-columns:repeat(3,94px);gap:9px}
+.piece{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:94px;height:94px;border:2px solid var(--primary);border-radius:6px;background:#fff;cursor:pointer}
+.piece.selected{border-color:var(--accent);box-shadow:0 0 0 3px rgba(245,158,11,.4)}
+.piece.placed{opacity:.25;pointer-events:none}
 </style>
 </head>
 <body>
-
 <header>
   <h1>🧩 Bulmaca Dünyası</h1>
   <button class="btn btn-light" onclick="showMenu()">🏠 Ana Menü (16 Oyun)</button>
 </header>
-
 <div class="container">
-  <!-- ANA MENÜ -->
   <div id="menu-screen" class="screen active">
-    <h2 style="margin-top:0;">Oynamak İstediğin Bulmacayı Seç</h2>
+    <h2 style="margin-top:0">Oynamak İstediğin Bulmacayı Seç</h2>
     <div class="menu-grid" id="menu-grid"></div>
   </div>
 
-  <!-- 1. ÇENGEL BULMACA -->
   <div id="game-cengel" class="screen">
-    <div class="game-panel">
+    <div class="panel">
       <div class="toolbar">
-        <div>
-          <h2 style="margin:0;">1. Fotoğraflı Çengel Bulmaca</h2>
-          <small style="color:var(--muted);">İpuçlarını çöz, kırmızı yuvarlak harflerle alttaki anahtar kelimeyi ortaya çıkar.</small>
-        </div>
-        <div>
-          <button class="btn btn-success" onclick="checkCengel()">Kontrol Et</button>
-          <button class="btn btn-warning" onclick="resetCengel()">Temizle</button>
-        </div>
+        <div><h2 style="margin:0">1. Fotoğraflı Çengel Bulmaca</h2><small style="color:var(--muted)">İpuçlarını çöz, kırmızı yuvarlak harflerle anahtar kelimeyi bul.</small></div>
+        <div><button class="btn btn-ok" onclick="checkCengel()">Kontrol Et</button> <button class="btn btn-warn" onclick="resetCengel()">Temizle</button></div>
       </div>
-      <div class="cengel-wrapper" id="cengel-container"></div>
-      <div class="keyword-box">
-        <strong>🔑 Anahtar Kelime (Yuvarlak Harfler):</strong>
-        <div class="keyword-cells" id="keyword-cells"></div>
-      </div>
-      <div class="status-msg" id="cengel-status"></div>
+      <div class="cengel-wrap" id="cengel-wrap"></div>
+      <div class="kw-box"><strong>🔑 Anahtar Kelime (Yuvarlak Harfler):</strong><div class="kw-cells" id="kw-cells"></div></div>
+      <div class="status" id="cengel-st"></div>
     </div>
   </div>
 
-  <!-- 2. KELİME BULMACA (YERLEŞTİRME) -->
   <div id="game-kelime" class="screen">
-    <div class="game-panel">
+    <div class="panel">
       <div class="toolbar">
-        <div>
-          <h2 style="margin:0;">2. Kelime Bulmaca (Yerleştirme)</h2>
-          <small style="color:var(--muted);">Sağdaki kelimeleri harf sayılarına göre siyah olmayan karelere yerleştir. (Üzerine tıklayarak kullanıldığını işaretleyebilirsin)</small>
-        </div>
-        <div>
-          <button class="btn btn-success" onclick="checkPlace('kelime')">Kontrol Et</button>
-          <button class="btn btn-warning" onclick="initPlace('kelime')">Sıfırla</button>
-        </div>
+        <div><h2 style="margin:0">2. Kelime Bulmaca (Yerleştirme)</h2><small style="color:var(--muted)">Sağdaki kelimeleri siyah olmayan karelere yerleştir.</small></div>
+        <div><button class="btn btn-ok" onclick="checkPlace('kelime')">Kontrol Et</button> <button class="btn btn-warn" onclick="initPlace('kelime')">Sıfırla</button></div>
       </div>
-      <div class="place-layout">
-        <div id="kelime-grid-wrap"></div>
-        <div class="word-list-box" id="kelime-list-wrap"></div>
-      </div>
-      <div class="status-msg" id="kelime-status"></div>
+      <div class="place-layout"><div id="kelime-grid"></div><div class="word-box" id="kelime-list"></div></div>
+      <div class="status" id="kelime-st"></div>
     </div>
   </div>
 
-  <!-- 3. SAYI BULMACA (YERLEŞTİRME) -->
   <div id="game-sayi" class="screen">
-    <div class="game-panel">
+    <div class="panel">
       <div class="toolbar">
-        <div>
-          <h2 style="margin:0;">3. Sayı Bulmaca (Yerleştirme)</h2>
-          <small style="color:var(--muted);">Sağdaki sayıları basamak uzunluklarına göre boş karelere yerleştir.</small>
-        </div>
-        <div>
-          <button class="btn btn-success" onclick="checkPlace('sayi')">Kontrol Et</button>
-          <button class="btn btn-warning" onclick="initPlace('sayi')">Sıfırla</button>
-        </div>
+        <div><h2 style="margin:0">3. Sayı Bulmaca (Yerleştirme)</h2><small style="color:var(--muted)">Sağdaki sayıları basamak uzunluklarına göre yerleştir.</small></div>
+        <div><button class="btn btn-ok" onclick="checkPlace('sayi')">Kontrol Et</button> <button class="btn btn-warn" onclick="initPlace('sayi')">Sıfırla</button></div>
       </div>
-      <div class="place-layout">
-        <div id="sayi-grid-wrap"></div>
-        <div class="word-list-box" id="sayi-list-wrap"></div>
+      <div class="place-layout"><div id="sayi-grid"></div><div class="word-box" id="sayi-list"></div></div>
+      <div class="status" id="sayi-st"></div>
+    </div>
+  </div>
+
+  <div id="game-mozaik" class="screen">
+    <div class="panel">
+      <div class="toolbar">
+        <div><h2 style="margin:0">4. 9×9 Kelime Mozaiği (3×3 Bloklar)</h2><small style="color:var(--muted)">Sağdan bir 3×3 blok seç, soldaki 9×9 tahtada uygun yere tıkla.</small></div>
+        <div><button class="btn btn-ok" onclick="checkMozaik()">Kontrol Et</button> <button class="btn btn-warn" onclick="initMozaik()">Sıfırla</button></div>
       </div>
+      <div class="mosaic-layout">
+        <div><h4 style="margin:0 0 8px;text-align:center">9×9 Ana Tahta</h4><div class="board-9x9" id="m-board"></div></div>
+        <div><h4 style="margin:0 0 8px;text-align:center">3×3 Parça Havuzu</h4><div class="pool" id="m-pool"></div></div>
+      </div>
+      <div class="status" id="m-st"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const GAMES=[
+  {id:'cengel',t:'1. Çengel Bulmaca',d:'Fotoğraflı ünlü köşeli & yuvarlak anahtar kelimeli.',r:true},
+  {id:'kelime',t:'2. Kelime Bulmaca',d:'2-3-4 harfli kelime listesi & siyah kareli yerleştirme.',r:true},
+  {id:'sayi',t:'3. Sayı Bulmaca',d:'Kelime bulmacanın basamaklı sayılarla oynanan hali.',r:true},
+  {id:'mozaik',t:'4. Mozaik Bulmaca (9×9)',d:'9×9 tahtaya 3×3 harf blokları yerleştirme.',r:true},
+  {id:'artan',t:'5. Artan Sözcük',d:'Çizgi çizerek gizli kelimeleri bulma (2. Aşama)',r:false},
+  {id:'zincir',t:'6. Zincir Bulmaca',d:'Verilen kelimeleri zincir boşluklara yerleştirme (2. Aşama)',r:false},
+  {id:'sifreli',t:'7. Şifreli Bulmaca',d:'Sayı karşılıklarıyla gizli metni çözme (2. Aşama)',r:false},
+  {id:'kare',t:'8. Kare Bulmaca',d:'Yanda ipuçları, solda numaralı kare bulmaca (2. Aşama)',r:false},
+  {id:'sozcukavi',t:'9. Sözcük Avı',d:'Karışık harf tablosunda kelime avı (2. Aşama)',r:false},
+  {id:'anagram',t:'10. Anagram',d:'Karışık harflerden anlamlı kelimeler türetme (2. Aşama)',r:false},
+  {id:'sudoku',t:'11. Klasik Sudoku',d:'9×9 standart sayı yerleştirme (3. Aşama)',r:false},
+  {id:'samurai',t:'12. Beşli (Samurai) Sudoku',d:'Birbirine bağlı 5 dev Sudoku tahtası (3. Aşama)',r:false},
+  {id:'sayiavi',t:'13. Kare Sayı Avı',d:'Tablo içinde gizli sayı dizilerini bulma (3. Aşama)',r:false},
+  {id:'kenken',t:'14. KenKen',d:'Matematiksel işlem kafesli mantık bulmacası (3. Aşama)',r:false},
+  {id:'futoshiki',t:'15. Futoshiki',d:'Büyüktür/küçüktür işaretli sayı bulmacası (3. Aşama)',r:false},
+  {id:'kakuro',t:'16. Kakuro',d:'Sayıların çengel bulmacası (3. Aşama)',r:false}
+];
+
+function renderMenu(){
+  const grid = document.getElementById('menu-grid');
+  grid.innerHTML = '';
+  GAMES.forEach(function(g){
+const card = document.createElement('div');
+card.className = 'game-card ' + (g.r ? 'active-game' : 'locked');
+if(g.r) card.onclick = function(){ openGame(g.id); };
+card.innerHTML = '' + (g.r ? '✓ Oynamaya Hazır' : '⏳ Sıradaki Aşama') + '' + g.t + '' + g.d + '';
+grid.appendChild(card);
+});
+}
+function showMenu(){
+document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+document.getElementById('menu-screen').classList.add('active');
+}
+function openGame(id){
+document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+document.getElementById('game-' + id).classList.add('active');
+}
+const CENGEL=[
+[{type:'photo',cs:2,rs:2,img:'wikimedia.org Ünlü →'},null,{type:'cell',a:'B'},{type:'cell',a:'A',c:2},{type:'cell',a:'R'},{type:'cell',a:'I'},{type:'cell',a:'Ş'}],
+[null,null,{type:'clue',t:'Gökyüzü rengi →'},{type:'cell',a:'M'},{type:'cell',a:'A'},{type:'cell',a:'V'},{type:'cell',a:'İ',c:4}],
+[{type:'clue',t:'Ünlünün soyadı ↓'},{type:'clue',t:'Bir meyve →'},{type:'cell',a:'E'},{type:'cell',a:'L',c:3},{type:'cell',a:'M'},{type:'cell',a:'A'},{type:'clue',t:'Sıcak içecek ↓'}],
+[{type:'cell',a:'M'},{type:'clue',t:'Küçük su birikintisi →'},{type:'cell',a:'G'},{type:'cell',a:'Ö'},{type:'cell',a:'L'},{type:'clue',t:'Kış yağışı ↓'},{type:'cell',a:'Ç'}],
+[{type:'cell',a:'A'},{type:'clue',t:'Renk (Ak) →'},{type:'cell',a:'B',c:1},{type:'cell',a:'E'},{type:'cell',a:'Y'},{type:'cell',a:'A'},{type:'cell',a:'Z'}],
+[{type:'cell',a:'N'},{type:'clue',t:'Gece parlayan →'},{type:'cell',a:'A'},{type:'cell',a:'Y'},{type:'clue',t:'Deniz taşıtı →'},{type:'cell',a:'A'},{type:'cell',a:'T'}],
+[{type:'cell',a:'Ç'},{type:'cell',a:'O'},{type:'clue',t:'İşitme organı →'},{type:'cell',a:'K',c:5},{type:'cell',a:'U'},{type:'cell',a:'L'},{type:'cell',a:'A'}]
+];
+function initCengel(){
+let h = '';
+CENGEL.forEach(function(row){
+h += '';
+row.forEach(function(it){
+if(!it) return;
+if(it.type === 'photo'){
+h += '' + it.lbl + '';
+} else if(it.type === 'clue'){
+h += '' + it.t + '';
+} else {
+h += '' + (it.c ? '' : '') + '';
+}
+});
+h += '';
+});
+h += '';
+document.getElementById('cengel-wrap').innerHTML = h;
+updKw();
+}
+function updKw(){
+const L = ['','','','',''];
+document.querySelectorAll('.c-inp[data-c]').forEach(function(i){
+const x = parseInt(i.dataset.c);
+if(x >= 1 && x <= 5) L[x-1] = i.value || '';
+});
+document.getElementById('kw-cells').innerHTML = L.map(function(x){ return '' + x + ''; }).join('');
+}
+function checkCengel(){
+let tot = 0, ok = 0;
+document.querySelectorAll('.c-inp').forEach(function(i){
+tot++;
+const v = i.value.toLocaleUpperCase('tr-TR');
+if(v === i.dataset.a){ ok++; i.style.background = '#dcfce7'; }
+else { i.style.background = v ? '#fee2e2' : 'transparent'; }
+});
+const s = document.getElementById('cengel-st');
+s.style.color = ok === tot ? 'var(--ok)' : 'var(--err)';
+s.textContent = ok === tot ? '🎉 Tebrikler! Anahtar kelime: BALİK' : tot + ' harften ' + ok + ' tanesi doğru.';
+}
+function resetCengel(){
+document.querySelectorAll('.c-inp').forEach(function(i){ i.value = ''; i.style.background = 'transparent'; });
+updKw();
+document.getElementById('cengel-st').textContent = '';
+}
+const PLACE={
+kelime:{
+sol:[['K','A','L','E','M'],['A','#','A','#','A'],['R','E','N','K','S'],['#','L','#','A','A'],['B','A','L','T','A']],
+grp:{'2 Harfli':['EL','KA','SA'],'3 Harfli':['KAR','LAN','KAT'],'4 Harfli':['MASA'],'5 Harfli':['KALEM','RENKS','BALTA']}
+},
+sayi:{
+sol:[['4','8','2','9','1'],['7','#','5','#','3'],['6','1','9','3','8'],['#','4','#','7','2'],['5','9','1','4','6']],
+grp:{'2 Basamaklı':['14','37','82'],'3 Basamaklı':['476','259','374'],'4 Basamaklı':['1382'],'5 Basamaklı':['48291','61938','59146']}
+}
+};
+function initPlace(tp){
+const d = PLACE[tp];
+document.getElementById(tp + '-st').textContent = '';
+let t = '';
+d.sol.forEach(function(r){
+t += '';
+r.forEach(function(c){
+t += c === '#' ? '' : '';
+});
+t += '';
+});
+t += '';
+document.getElementById(tp + '-grid').innerHTML = t;
+let l = '';
+for(const k in d.grp){
+l += '' + k + '' + d.grp[k].map(function(x){ return '' + x + ''; }).join('') + '';
+}
+document.getElementById(tp + '-list').innerHTML = l;
+}
+function checkPlace(tp){
+let tot = 0, ok = 0;
+document.querySelectorAll('input[data-tp="' + tp + '"]').forEach(function(i){
+tot++;
+const v = i.value.toLocaleUpperCase('tr-TR');
+if(v === i.dataset.a){ ok++; i.style.background = '#dcfce7'; }
+else { i.style.background = v ? '#fee2e2' : '#fff'; }
+});
+const s = document.getElementById(tp + '-st');
+s.style.color = ok === tot ? 'var(--ok)' : 'var(--err)';
+s.textContent = ok === tot ? '🎉 Harika! Tüm kutuları doğru yerleştirdin!' : tot + ' kareden ' + ok + ' tanesi doğru.';
+}
+const BLOCKS=[
+['K','A','R','A','L','A','N','A','R'],['T','A','Ş','A','Ş','K','Ş','A','K'],['B','A','L','A','L','I','L','I','K'],
+['E','L','A','L','A','L','A','L','I'],['G','Ü','L','Ü','L','Ü','L','Ü','K'],['Y','O','L','O','L','A','L','A','L'],
+['S','U','S','U','S','U','S','U','N'],['K','U','Ş','U','Ş','A','Ş','A','L'],['D','A','Ğ','A','Ğ','A','Ğ','A','R']
+];
+let selP = null, slots = Array(9).fill(null), order = [];
+function initMozaik(){
+selP = null;
+slots = Array(9).fill(null);
+document.getElementById('m-st').textContent = '';
+order = [0,1,2,3,4,5,6,7,8].sort(function(){ return Math.random() - 0.5; });
+renderMozaik();
+}
+function renderMozaik(){
+const b = document.getElementById('m-board');
+b.innerHTML = '';
+for(let s = 0; s < 9; s++){
+const d = document.createElement('div');
+d.className = 'slot-3x3';
+(function(idx){
+d.onclick = function(){
+if(slots[idx] !== null){ slots[idx] = null; renderMozaik(); }
+else if(selP !== null){ slots[idx] = selP; selP = null; renderMozaik(); }
+};
+})(s);
+const p = slots[s];
+if(p !== null){
+d.innerHTML = BLOCKS[p].map(function(c){ return '' + c + ''; }).join('');
+} else {
+d.innerHTML = ''.repeat(9);
+}
+b.appendChild(d);
+}
+const pool = document.getElementById('m-pool');
+pool.innerHTML = '';
+order.forEach(function(p){
+const d = document.createElement('div');
+d.className = 'piece' + (selP === p ? ' selected' : '') + (slots.includes(p) ? ' placed' : '');
+d.onclick = function(){ selP = (selP === p ? null : p); renderMozaik(); };
+d.innerHTML = BLOCKS[p].map(function(c){ return '' + c + ''; }).join('');
+pool.appendChild(d);
+});
+}
+function checkMozaik(){
+const s = document.getElementById('m-st');
+if(slots.includes(null)){
+s.style.color = 'var(--err)';
+s.textContent = 'Önce tüm 3×3 alanları doldurmalısın.';
+return;
+}
+let ok = 0;
+for(let i = 0; i < 9; i++) if(slots[i] === i) ok++;
+s.style.color = ok === 9 ? 'var(--ok)' : 'var(--err)';
+s.textContent = ok === 9 ? '🎉 Mükemmel! Tüm bloklar doğru konumda!' : '9 bloktan ' + ok + ' tanesi doğru yerde.';
+}
+renderMenu();
+initCengel();
+initPlace('kelime');
+initPlace('sayi');
+initMozaik();
