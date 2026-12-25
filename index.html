@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bulmaca Dünyası — 16'sı 1 Arada</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --accent: #f59e0b;
+    --success: #16a34a;
+    --danger: #dc2626;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --black-cell: #1e293b;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); }
+  header {
+    background: linear-gradient(135deg, #1e3a8a, #2563eb);
+    color: white; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  }
+  header h1 { margin: 0; font-size: 1.3rem; }
+  .btn {
+    background: var(--primary); color: white; border: none; padding: 8px 14px;
+    border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.9rem; transition: 0.2s;
+  }
+  .btn:hover { background: var(--primary-dark); }
+  .btn-light { background: rgba(255,255,255,0.2); color: white; }
+  .btn-light:hover { background: rgba(255,255,255,0.3); }
+  .btn-success { background: var(--success); }
+  .btn-warning { background: var(--accent); color: #1e293b; }
+  .container { max-width: 1100px; margin: 24px auto; padding: 0 16px; }
+
+  /* ANA MENÜ */
+  .menu-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px;
+  }
+  .game-card {
+    background: var(--card); border-radius: 12px; padding: 18px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06); border: 2px solid transparent;
+    cursor: pointer; transition: 0.2s; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .game-card.active-game:hover { border-color: var(--primary); transform: translateY(-2px); }
+  .game-card.locked { opacity: 0.6; cursor: not-allowed; background: #e2e8f0; }
+  .badge {
+    display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; margin-bottom: 8px; width: fit-content;
+  }
+  .badge-ready { background: #dcfce7; color: #166534; }
+  .badge-soon { background: #fef3c7; color: #92400e; }
+  .game-card h3 { margin: 4px 0 8px; font-size: 1.05rem; }
+  .game-card p { margin: 0; font-size: 0.85rem; color: var(--muted); }
+
+  /* OYUN ALANI */
+  .screen { display: none; }
+  .screen.active { display: block; }
+  .game-panel {
+    background: var(--card); border-radius: 14px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+  }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; align-items: center; justify-content: space-between; }
+  .status-msg { font-weight: bold; margin-top: 12px; font-size: 0.95rem; }
+
+  /* 1. ÇENGEL BULMACA */
+  .cengel-wrapper { overflow-x: auto; }
+  .cengel-table { border-collapse: collapse; margin: 0 auto; user-select: none; }
+  .cengel-table td {
+    width: 56px; height: 56px; border: 2px solid #334155; position: relative; padding: 0; vertical-align: middle; text-align: center;
+  }
+  .cengel-clue {
+    background: #fef9c3; font-size: 9.5px; line-height: 1.1; font-weight: 700; color: #1e293b; padding: 2px;
+  }
+  .cengel-photo {
+    background: #dbeafe; text-align: center; padding: 4px;
+  }
+  .cengel-photo img { width: 100%; height: 115px; object-fit: cover; border-radius: 6px; display: block; }
+  .cengel-photo span { font-size: 11px; font-weight: bold; color: #1e3a8a; display: block; margin-top: 3px; }
+  .cengel-input {
+    width: 100%; height: 100%; border: none; text-align: center; font-size: 1.3rem; font-weight: bold;
+    text-transform: uppercase; background: transparent; outline: none; color: #0f172a;
+  }
+  .cengel-input:focus { background: #e0f2fe; }
+  .circle-overlay {
+    position: absolute; inset: 4px; border: 2.5px solid #dc2626; border-radius: 50%; pointer-events: none;
+  }
+  .arrow-hint { position: absolute; font-size: 10px; color: #dc2626; font-weight: bold; pointer-events: none; }
+  .arrow-right { right: 2px; top: 50%; transform: translateY(-50%); }
+  .arrow-down { bottom: 1px; left: 50%; transform: translateX(-50%); }
+  .keyword-box {
+    margin-top: 18px; padding: 14px; background: #fef2f2; border: 2px dashed #dc2626; border-radius: 10px; text-align: center;
+  }
+  .keyword-cells { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
+  .keyword-cell {
+    width: 40px; height: 40px; border: 2px solid #dc2626; border-radius: 50%; display: flex;
+    align-items: center; justify-content: center; font-weight: bold; font-size: 1.2rem; background: white;
+  }
+
+  /* 2 & 3. KELİME / SAYI YERLEŞTİRME */
+  .place-layout { display: grid; grid-template-columns: 1fr 280px; gap: 20px; }
+  @media (max-width: 768px) { .place-layout { grid-template-columns: 1fr; } }
+  .place-grid { border-collapse: collapse; margin: 0 auto; }
+  .place-grid td { width: 42px; height: 42px; border: 1.5px solid #334155; padding: 0; }
+  .place-grid td.black { background: var(--black-cell); }
+  .place-grid input {
+    width: 100%; height: 100%; border: none; text-align: center; font-size: 1.15rem; font-weight: bold;
+    text-transform: uppercase; outline: none;
+  }
+  .place-grid input:focus { background: #dbeafe; }
+  .word-list-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+  .word-group { margin-bottom: 12px; }
+  .word-group h4 { margin: 0 0 6px; font-size: 0.9rem; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 3px; }
+  .word-chip {
+    display: inline-block; background: white; border: 1px solid var(--border); padding: 4px 8px;
+    border-radius: 6px; margin: 3px; font-weight: 600; font-size: 0.85rem; cursor: pointer;
+  }
+  .word-chip.used { text-decoration: line-through; opacity: 0.45; background: #e2e8f0; }
+
+  /* 4. 9x9 KELİME MOZAİĞİ */
+  .mosaic-layout { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; align-items: flex-start; }
+  .board-9x9 {
+    display: grid; grid-template-columns: repeat(3, 108px); grid-template-rows: repeat(3, 108px);
+    border: 3px solid #1e293b; background: #1e293b; gap: 3px;
+  }
+  .slot-3x3 {
+    background: #f8fafc; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+    cursor: pointer; position: relative;
+  }
+  .slot-3x3:hover { background: #e0f2fe; }
+  .mini-cell {
+    border: 0.5px solid #cbd5e1; display: flex; align-items: center; justify-content: center;
+    font-weight: bold; font-size: 0.95rem;
+  }
+  .pieces-pool {
+    display: grid; grid-template-columns: repeat(3, 96px); gap: 10px;
+  }
+  .piece-3x3 {
+    display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+    width: 96px; height: 96px; border: 2px solid var(--primary); border-radius: 6px;
+    background: white; cursor: pointer; transition: 0.15s;
+  }
+  .piece-3x3.selected { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(245,158,11,0.4); transform: scale(1.04); }
+  .piece-3x3.placed { opacity: 0.25; pointer-events: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🧩 Bulmaca Dünyası</h1>
+  <button class="btn btn-light" onclick="showMenu()">🏠 Ana Menü (16 Oyun)</button>
+</header>
+
+<div class="container">
+  <!-- ANA MENÜ -->
+  <div id="menu-screen" class="screen active">
+    <h2 style="margin-top:0;">Oynamak İstediğin Bulmacayı Seç</h2>
+    <div class="menu-grid" id="menu-grid"></div>
+  </div>
+
+  <!-- 1. ÇENGEL BULMACA -->
+  <div id="game-cengel" class="screen">
+    <div class="game-panel">
+      <div class="toolbar">
+        <div>
+          <h2 style="margin:0;">1. Fotoğraflı Çengel Bulmaca</h2>
+          <small style="color:var(--muted);">İpuçlarını çöz, kırmızı yuvarlak harflerle alttaki anahtar kelimeyi ortaya çıkar.</small>
+        </div>
+        <div>
+          <button class="btn btn-success" onclick="checkCengel()">Kontrol Et</button>
+          <button class="btn btn-warning" onclick="resetCengel()">Temizle</button>
+        </div>
+      </div>
+      <div class="cengel-wrapper" id="cengel-container"></div>
+      <div class="keyword-box">
+        <strong>🔑 Anahtar Kelime (Yuvarlak Harfler):</strong>
+        <div class="keyword-cells" id="keyword-cells"></div>
+      </div>
+      <div class="status-msg" id="cengel-status"></div>
+    </div>
+  </div>
+
+  <!-- 2. KELİME BULMACA (YERLEŞTİRME) -->
+  <div id="game-kelime" class="screen">
+    <div class="game-panel">
+      <div class="toolbar">
+        <div>
+          <h2 style="margin:0;">2. Kelime Bulmaca (Yerleştirme)</h2>
+          <small style="color:var(--muted);">Sağdaki kelimeleri harf sayılarına göre siyah olmayan karelere yerleştir. (Üzerine tıklayarak kullanıldığını işaretleyebilirsin)</small>
+        </div>
+        <div>
+          <button class="btn btn-success" onclick="checkPlace('kelime')">Kontrol Et</button>
+          <button class="btn btn-warning" onclick="initPlace('kelime')">Sıfırla</button>
+        </div>
+      </div>
+      <div class="place-layout">
+        <div id="kelime-grid-wrap"></div>
+        <div class="word-list-box" id="kelime-list-wrap"></div>
+      </div>
+      <div class="status-msg" id="kelime-status"></div>
+    </div>
+  </div>
+
+  <!-- 3. SAYI BULMACA (YERLEŞTİRME) -->
+  <div id="game-sayi" class="screen">
+    <div class="game-panel">
+      <div class="toolbar">
+        <div>
+          <h2 style="margin:0;">3. Sayı Bulmaca (Yerleştirme)</h2>
+          <small style="color:var(--muted);">Sağdaki sayıları basamak uzunluklarına göre boş karelere yerleştir.</small>
+        </div>
+        <div>
+          <button class="btn btn-success" onclick="checkPlace('sayi')">Kontrol Et</button>
+          <button class="btn btn-warning" onclick="initPlace('sayi')">Sıfırla</button>
+        </div>
+      </div>
+      <div class="place-layout">
+        <div id="sayi-grid-wrap"></div>
+        <div class="word-list-box" id="sayi-list-wrap"></div>
+      </div>
